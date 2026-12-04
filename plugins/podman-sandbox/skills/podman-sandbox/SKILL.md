@@ -133,6 +133,7 @@ podman-sandbox-research-on              # from a separate terminal, while a sess
 podman-sandbox-research-off
 podman-sandbox-network open|restrict|status   # turn this project's restrictions off or on
 podman-sandbox-cleanup                  # remove stopped sandbox containers, any project
+podman-sandbox-list [--running]         # list sandbox containers, any project
 ```
 
 Each project gets its own container identity (named config volume keyed off the

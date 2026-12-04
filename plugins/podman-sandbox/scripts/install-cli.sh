@@ -19,6 +19,7 @@ COMMANDS=(
     "podman-sandbox-research-off=research-off.sh"
     "podman-sandbox-network=network.sh"
     "podman-sandbox-cleanup=cleanup.sh"
+    "podman-sandbox-list=list.sh"
 )
 
 for entry in "${COMMANDS[@]}"; do
