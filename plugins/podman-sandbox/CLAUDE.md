@@ -75,6 +75,20 @@ and `tflint` as `node` with `--network=none` loaded the AWS ruleset and flagged 
 instance type. Not yet tested: amd64, or a full build of the template with the example
 uncommented.
 
+## VM sizing is a host command
+
+`scripts/machine.sh` sizes the VM, not `start.sh` or `devcontainer.json`, because all projects
+share one VM and changing its memory stops every container. No config file is needed: podman
+stores the memory setting, and a systemd unit in the VM keeps the swap.
+
+`podman machine init --swap` exists, but `podman machine set` has no equivalent, so an existing
+machine needs its swap set up over `podman machine ssh`. The swap is a file on the VM's disk.
+
+Tested 2026-12-02 on a real machine: `status`, argument checks, and declining the restart prompt.
+Tested 2026-12-04: changing memory from 4096 to 6144 MiB, and adopting an existing 2 GiB swap file.
+The swap unit was enabled and active. Not yet tested: swap after a VM restart, or creating, resizing
+or removing the swap file.
+
 ## Git test record
 
 Tested 2026-11-01 with one-off `podman exec --env` flags in a running sandbox:
