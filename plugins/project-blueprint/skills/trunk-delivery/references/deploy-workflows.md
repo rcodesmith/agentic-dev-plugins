@@ -49,7 +49,7 @@ GitHub keeps at most one running and one pending run per concurrency group; a ne
 A recipe sees a secret only when the workflow names it. `secrets: inherit` makes the caller's secrets *available* to the called workflow; it does not put any of them in a step's environment. So each template marks two places:
 
 - **The `CREDENTIALS` comment**, before the recipe step: the project's login step goes there, for example an OIDC role assumption for the cloud, or a registry login before `just package`.
-- **The recipe step's `env:` block**: each secret or variable the recipe reads, by name (`DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}`).
+- **The recipe step's `env:` block**: each secret or variable the recipe reads, by name (`DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}`). Each secret named here is a `github` target in `secretmap.toml` (rule SECRET-1); the `secretmap` skill adds both together.
 
 Prefer OIDC to long-lived keys. Keep each identity as narrow as the job:
 
