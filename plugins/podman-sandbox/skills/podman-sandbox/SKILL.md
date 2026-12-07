@@ -26,10 +26,8 @@ bugs produce no useful error on their own and took real debugging time to pin do
 
 ## Prerequisites (one-time, per machine)
 
-- Podman, with the machine given enough memory to build comfortably:
-  ```
-  podman machine stop && podman machine set --memory 4096 && podman machine start
-  ```
+- Podman, with a machine created (`podman machine init`) on macOS. Size it with
+  `podman-sandbox-machine` once the commands below are installed; see "VM memory and swap".
 - `@devcontainers/cli`: `npm install -g @devcontainers/cli`
 - Don't use VS Code's/Cursor's own Dev Containers UI for this — their Podman support
   has reported rough edges. Drive `devcontainer`/`podman` from the terminal instead.
@@ -133,6 +131,7 @@ podman-sandbox-research-on              # from a separate terminal, while a sess
 podman-sandbox-research-off
 podman-sandbox-network open|restrict|status   # turn this project's restrictions off or on
 podman-sandbox-cleanup                  # remove stopped sandbox containers, any project
+podman-sandbox-machine                  # size the VM's memory and swap; `status` shows them
 podman-sandbox-list [--running]         # list sandbox containers, any project
 ```
 
@@ -151,6 +150,22 @@ so no re-login.
 To point any of these at a project other than the current directory, add
 `--workspace <path>` (useful for running a quick command against a project you're not
 currently sitting in).
+
+## VM memory and swap
+
+On macOS all sandboxes share one podman machine VM, so these settings are per host, not per
+project. Run on the host:
+
+```
+podman-sandbox-machine                              # 6144 MiB memory, 2048 MiB swap
+podman-sandbox-machine --memory 8192 --swap 4096    # choose sizes, in MiB
+podman-sandbox-machine --swap 0                     # remove the swap file
+podman-sandbox-machine status
+```
+
+Changing memory restarts the VM and **stops every running container**, so it asks first. Get the
+user's agreement before passing `--yes`. Changing only swap restarts nothing. The defaults never
+shrink a larger setting. Both persist across restarts, but not `podman machine rm`.
 
 ## Sharing packages across projects with a tree
 
@@ -383,6 +398,9 @@ wanted:
 
 ## Troubleshooting
 
+- **A process dies with `Killed`, or a session or build vanishes.** The VM may be out of memory.
+  Check on the host with `podman machine ssh 'journalctl -k | grep -i "out of memory"'`, then
+  raise the limits (see "VM memory and swap").
 - **Every outbound connection times out (DNS still works), or the firewall log ends
   with `all egress blocked`.** `init-firewall.sh` failed partway — check `iptables -S`
   and `ipset list allowed-domains | head` inside the container. Older copies of the
