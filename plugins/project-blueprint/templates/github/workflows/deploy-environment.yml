@@ -50,6 +50,7 @@ jobs:
           ARTIFACT: ${{ inputs.artifact }}
           MODE: ${{ inputs.apply && 'apply' || 'plan' }}
           DEPLOYABLE: ${{ inputs.deployable }}
-          # Secrets the recipe reads, each named here (secrets: inherit alone exposes none), e.g.:
+          # Secrets the recipe reads, each named here (secrets: inherit alone exposes none) and
+          # each a github target in secretmap.toml, e.g.:
           # DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
         run: just deploy "$ENVIRONMENT" "$ARTIFACT" "$MODE"

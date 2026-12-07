@@ -40,7 +40,7 @@ jobs:
       # CREDENTIALS: the registry login step goes here, if `just package` needs one.
       - env:
           ARTIFACT: ${{ steps.tag.outputs.artifact }}
-          # Secrets the recipe reads, each named here, e.g.:
+          # Secrets the recipe reads, each named here and each a github target in secretmap.toml, e.g.:
           # REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
         run: just package "$ARTIFACT"
       # A slower, older run must not overwrite dev with an older commit.

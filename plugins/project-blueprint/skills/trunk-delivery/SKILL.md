@@ -45,6 +45,7 @@ Branch protection is not available on private repos on GitHub Free. There, the g
 - **A deploy runs the artifact's own commit's deploy code**, the pairing dev ran. A rollback is promoting an older artifact, and brings that commit's deploy code with it.
 - **Applies are serialized per deployable and environment**, plans queue separately, and an in-progress deploy is never cancelled.
 - **Dev and prod credentials are kept apart.** With GitHub Environments, each environment holds its own secrets. Without them (private repos on GitHub Free), see "Without GitHub Environments" in the reference below before writing any deploy workflow.
+- **Secrets come from the store, not the GitHub UI.** Each secret a deploy reads is a `secretmap` target and reaches GitHub through `secretmap push` (see the `secretmap` skill). Secrets aren't part of the artifact: a pushed secret ships with the next deploy, and a rollback runs with today's secrets, not the ones its commit was built against.
 - **A new environment** (staging, a demo) is a deploy target plus a dispatch or job calling `deploy-environment`. It never gets a branch.
 
 The templates, what may be adapted in them, and the `just` recipe contract they call are in [`references/deploy-workflows.md`](references/deploy-workflows.md). Read it before writing or changing any deploy workflow.
