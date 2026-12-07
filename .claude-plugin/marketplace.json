@@ -26,7 +26,7 @@
     {
       "name": "project-blueprint",
       "source": "./plugins/project-blueprint",
-      "description": "Bootstrap and maintain projects to one blueprint: standard just commands, quality gates, trunk-based delivery and promote-by-dispatch deploys, across Python, Go, TypeScript and Rust.",
+      "description": "Bootstrap and maintain projects to one blueprint: standard just commands, quality gates, secrets via secretmap, trunk-based delivery and promote-by-dispatch deploys, across Python, Go, TypeScript and Rust.",
       "category": "development",
       "tags": [
         "blueprint",

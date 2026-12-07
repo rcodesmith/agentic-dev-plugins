@@ -12,6 +12,7 @@ One blueprint for every project, whatever the language: the same commands, the s
 | `/project-blueprint:project-doctor` | you | Audits a repo against every rule and reports pass, fail or N/A with evidence, then offers fixes |
 | `trunk-delivery` | the agent | Applies the branching, merging, deploy, release and hotfix rules whenever the agent branches, merges or touches a deploy |
 | `contract-drift` | the agent | Guards files copied between repos (a GraphQL or OpenAPI schema) with a CI check that goes red when the copy goes stale |
+| `secretmap` | the agent | Keeps secrets in one store and config in git with [secretmap](https://github.com/rcodesmith/secret-map): adds, moves and rotates secrets, sets up env files and GitHub secrets, and leaves the commands that read secrets to you |
 
 **In every project it sets up**
 
@@ -27,6 +28,7 @@ One blueprint for every project, whatever the language: the same commands, the s
 - **Dependabot** for the language ecosystem and GitHub Actions, grouped, with a cooldown.
 - **Trunk-based delivery.** `main` is the only long-lived branch. Short `<type>/<issue#>-<slug>` branches are squash-merged after review. Releases are tags.
 - **Build once, promote the same artifact.** Services build one artifact per `main` commit, deploy it to dev automatically, and promote that same artifact to prod by a manual, plan-first dispatch. Libraries publish on a `vX.Y.Z` tag.
+- **Secrets in one store, config in git.** Templates and a `secretmap.toml` are committed; each secret is held once in a secret store (Proton Pass by default) and delivered by [secretmap](https://github.com/rcodesmith/secret-map) to gitignored env files and GitHub secrets. A new checkout runs `secretmap pull`. Agents edit the map and templates, and are denied the generated files and the commands that read secrets.
 - **Runtime basics for services.** Config from the environment that fails loud when unset, structured JSON logs, and a health endpoint.
 - **Agent orientation.** A short `CLAUDE.md`, a `README.md` with prerequisites and quickstart, and a `CODING_STANDARDS.md` that holds judgement calls only (mechanical rules go in lint config).
 - **A rulebook** (`blueprint/rules.md`). Every rule has a check, so `/project-blueprint:project-doctor` can audit any repo against the blueprint.

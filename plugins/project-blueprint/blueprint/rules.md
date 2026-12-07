@@ -4,7 +4,7 @@ The single source of truth for what a blueprint project contains. `bootstrap-pro
 
 Language-specific values (tool names, lint config, registry domains) live in [`languages/`](languages/). Branching and deploy rules live in the `trunk-delivery` skill ([`../skills/trunk-delivery/SKILL.md`](../skills/trunk-delivery/SKILL.md)); the TRUNK rows below only check them.
 
-A rule is **N/A** when its condition is false (a library has no deploys; a repo with no copied files has no contract). Say why in the verdict.
+A rule is **N/A** when its condition is false (a library has no deploys; a repo with no copied files has no contract; a project with no secrets has no SECRET rows). Say why in the verdict.
 
 **Kind** is one of: **service** (deploys), **library** (publishes), **tool** (neither).
 
@@ -77,11 +77,22 @@ The rules themselves are in `trunk-delivery`. These rows check them.
 |---|---|---|---|
 | CONTRACT-1 | Every file copied from another repo by hand (a schema, an OpenAPI spec, a proto) has a drift check in CI. | Each copy is listed in `docs/contracts.md` with its source of truth, and `contract-drift.yml` diffs it. | `contract-drift` |
 
+## SECRET: secrets and config
+
+N/A when the project has no secrets: no secret in any env or config file, and no `secrets.` a workflow reads other than `GITHUB_TOKEN`. Otherwise every secret is held once in a secret store and delivered with [secretmap](https://github.com/rcodesmith/secret-map). The how is in the `secretmap` skill ([`../skills/secretmap/SKILL.md`](../skills/secretmap/SKILL.md)). Check these rules with `secretmap check` and by reading files only: never run `secretmap pull` or `push`, and never read a generated file.
+
+| ID | Rule | Check | Owner |
+|---|---|---|---|
+| SECRET-1 | Config is committed as templates and a `secretmap.toml` at the root. Every secret is a store reference, and every secret a workflow reads is a `github` target. | `secretmap check` prints `ok` for every target and no warnings (it exits 0 even when it warns). Each `secrets.NAME` in `.github/workflows/` other than `GITHUB_TOKEN` matches a target's `github.secret`, or `docs/configuration.md` says why not. | `secretmap` |
+| SECRET-2 | Local and deployed secrets come from different store items, so a leaked laptop file reveals nothing in production. | No `<store>://` reference appears both in a `file` target's template and in a `github` target (its `value`, or a template it pushes). | `secretmap` |
+| SECRET-3 | Agents can't read generated files or reach the store. | `.claude/settings.json` `deny` holds `Read(**/.env*)`, `Bash(*pass-cli*)`, `Bash(*secretmap*pull*)` and `Bash(*secretmap*push*)`, plus a `Read(...)` rule for each `file` target that `**/.env*` doesn't match. | `secretmap` |
+| SECRET-4 | The project documents its secrets: README Prerequisites list `secretmap` and `pass-cli`; the README says how a new checkout gets its env files (`secretmap pull`, the vaults the token needs, the fallback without store access); `docs/configuration.md` says where each value goes; `docs/delivery.md` lists the GitHub secrets that come from `secretmap push`. | Each present. `docs/delivery.md` is N/A without `github` targets. | `secretmap` |
+
 ## RUN: runtime basics (services only)
 
 | ID | Rule | Check | Owner |
 |---|---|---|---|
-| RUN-1 | Config comes from the environment; `env.example` (no leading dot, so a `.env*` deny rule in `.claude/settings.json` does not block it) lists every variable. | `env.example` exists and every variable the code reads is in it. | This plugin |
+| RUN-1 | Config comes from the environment; `env.example` (no leading dot, so the `**/.env*` deny rule from SECRET-3 does not block it) lists every variable. | `env.example` exists and every variable the code reads is in it. | This plugin |
 | RUN-2 | Required config **fails loud** when unset. No hardcoded fallback for an endpoint, credential or account. | Grep config loading for defaults on URLs, hosts, IPs and keys. A fallback that "works" sends a misconfigured deploy somewhere real. | This plugin |
 | RUN-3 | Logs are structured (JSON) to stdout. | Logger config. | Language pack |
 | RUN-4 | A `/health` (or equivalent) endpoint reports readiness. | Route exists. | This plugin |
