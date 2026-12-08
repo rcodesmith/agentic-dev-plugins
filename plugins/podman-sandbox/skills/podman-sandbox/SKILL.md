@@ -159,13 +159,16 @@ project. Run on the host:
 ```
 podman-sandbox-machine                              # 6144 MiB memory, 2048 MiB swap
 podman-sandbox-machine --memory 8192 --swap 4096    # choose sizes, in MiB
-podman-sandbox-machine --swap 0                     # remove the swap file
+podman-sandbox-machine --swap 0                     # remove the swap file, memory untouched
 podman-sandbox-machine status
 ```
 
-Changing memory restarts the VM and **stops every running container**, so it asks first. Get the
-user's agreement before passing `--yes`. Changing only swap restarts nothing. The defaults never
-shrink a larger setting. Both persist across restarts, but not `podman machine rm`.
+With no flags both defaults apply; with only `--memory` or only `--swap`, the other setting is left
+alone. Changing memory restarts the VM and **stops every running container**, so it asks first.
+Get the user's agreement before passing `--yes`. Changing only swap restarts nothing. The defaults
+never shrink a larger setting. Memory persists across VM restarts. Swap is kept by a systemd unit
+in the VM, but surviving a restart is not yet tested: if `free -m` shows no swap after one, rerun
+`podman-sandbox-machine`. Neither survives `podman machine rm`.
 
 ## Sharing packages across projects with a tree
 

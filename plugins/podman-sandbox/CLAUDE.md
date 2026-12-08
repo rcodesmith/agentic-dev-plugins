@@ -84,6 +84,11 @@ stores the memory setting, and a systemd unit in the VM keeps the swap.
 `podman machine init --swap` exists, but `podman machine set` has no equivalent, so an existing
 machine needs its swap set up over `podman machine ssh`. The swap is a file on the VM's disk.
 
+The script asks before changing anything, then sets up swap before the memory restart. A swap
+failure then leaves memory and the running containers as they were. The swap file's SELinux
+label comes from `chcon`, which a full relabel would reset. If swap is missing after a restart,
+the label is the first suspect, and `semanage fcontext` is the durable fix.
+
 Tested 2026-12-02 on a real machine: `status`, argument checks, and declining the restart prompt.
 Tested 2026-12-04: changing memory from 4096 to 6144 MiB, and adopting an existing 2 GiB swap file.
 The swap unit was enabled and active. Not yet tested: swap after a VM restart, or creating, resizing
